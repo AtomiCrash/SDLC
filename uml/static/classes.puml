@@ -1,0 +1,69 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "Liberation Sans"
+skinparam defaultFontSize 16
+skinparam classFontStyle bold
+skinparam nodesep 28
+skinparam ranksep 64
+skinparam dpi 190
+hide circle
+class HomeController {
+  + Index(filter : HistoryFilter) : IActionResult
+  + Change(operation, id, days, client) : IActionResult
+}
+class LessonDemo {
+  - current : Snapshot
+  - store : IStateStore
+  + Change(operation, id, days, client) : string
+  + Snapshot(filter : HistoryFilter) : Snapshot
+}
+class HistoryFilter {
+  + From, To : DateOnly?
+  + Client, State : string?
+  + Matches(p : Purchase) : bool
+}
+class Snapshot {
+  + Today : DateOnly
+  + Rows : Purchase[]
+  + Notices : Notice[]
+}
+class Purchase {
+  + Id, Left, Amount : int
+  + Client, State, Refund : string
+  + Pack : bool
+  + Created : DateOnly
+  + Expires, Resume : DateOnly?
+  + Status(now : DateOnly) : string
+}
+class Notice {
+  + OrderId : int
+  + Kind : string
+  + Target : DateOnly
+  + Day : DateOnly
+}
+interface IStateStore {
+  + Load() : Snapshot?
+  + Save(state : Snapshot) : void
+}
+class JsonStateStore {
+  - path : string
+  + Load() : Snapshot?
+  + Save(state : Snapshot) : void
+}
+class MemoryStore {
+  - state : Snapshot?
+  + Load() : Snapshot?
+  + Save(value : Snapshot) : void
+}
+HomeController --> LessonDemo
+LessonDemo .left.> HistoryFilter
+LessonDemo --> Snapshot
+HistoryFilter ..> Purchase
+Snapshot "1" o-- "0..*" Purchase
+Snapshot "1" o-- "0..*" Notice
+LessonDemo -down-> IStateStore
+IStateStore <|.. JsonStateStore
+IStateStore <|.. MemoryStore
+@enduml

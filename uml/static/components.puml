@@ -1,0 +1,29 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Liberation Sans"
+skinparam defaultFontSize 17
+skinparam nodesep 40
+skinparam ranksep 43
+skinparam dpi 190
+skinparam componentStyle uml2
+rectangle "LessonPayments · ASP.NET Core MVC" {
+  component "Представление Razor\nIndex.cshtml" as V
+  component "Контроллер\nHomeController" as C
+  component "Отбор записей\nHistoryFilter" as H
+  component "Сервис операций\nLessonDemo" as S
+  component "Модель данных\nPurchase, Notice, Snapshot" as D
+  rectangle "«interface»\nIStateStore" as I
+  component "Файловое хранилище\nJsonStateStore" as J
+  component "Хранилище тестов\nMemoryStore" as M
+  C --> V : HistoryPage
+  C --> S : Change, Snapshot
+  S ..> H : Matches
+  S ..> D : создаёт
+  S ..> I : Load, Save
+  J .up.|> I
+  M .up.|> I
+}
+artifact "App_Data/demo.json" as F
+J --> F : чтение и запись
+@enduml

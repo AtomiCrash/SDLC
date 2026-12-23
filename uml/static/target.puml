@@ -1,0 +1,30 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Liberation Sans"
+skinparam defaultFontSize 17
+skinparam ranksep 44
+skinparam nodesep 42
+skinparam dpi 190
+node "Устройство клиента" as device {
+  node "Браузер" as browser
+}
+node "Сервер приложения" as server {
+  node "ASP.NET Core" as net {
+    artifact "LessonPayments.dll" as app
+  }
+}
+node "Сервер данных" as db {
+  database "PostgreSQL" as database1
+}
+node "Платёжный сервис" as pay {
+  component "API bePaid" as bank
+}
+node "Почтовый сервер" as mail {
+  component "SMTP" as smtp
+}
+device -- server : HTTPS
+server -- db : SQL / TLS
+server -- pay : HTTPS
+server -- mail : SMTP / TLS
+@enduml

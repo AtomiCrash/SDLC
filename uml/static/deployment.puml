@@ -1,0 +1,23 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Liberation Sans"
+skinparam defaultFontSize 17
+skinparam ranksep 36
+skinparam dpi 190
+node "Ноутбук разработчика" <<device>> {
+ node "Браузер" <<executionEnvironment>> as browser {
+  artifact "HTML и CSS страницы оплаты" as page
+ }
+ node ".NET 10 · ASP.NET Core" <<executionEnvironment>> as net {
+  node "Kestrel" <<executionEnvironment>> as host {
+   artifact "LessonPayments.dll" as app
+  }
+ }
+ folder "App_Data" as folder1 {
+  artifact "demo.json" as json
+ }
+ browser -- net : HTTP · 127.0.0.1:5065
+ net --> folder1 : чтение и запись
+}
+@enduml
