@@ -1,0 +1,24 @@
+@startuml
+skinparam monochrome true
+participant Клиент as C
+participant "Веб-клиент" as W
+participant "API оплаты" as A
+participant "База данных" as D
+participant bePaid as B
+C -> W : Купить абонемент
+W -> A : Создать заказ
+A -> D : Записать ожидание
+A -> B : Передать номер и сумму
+A --> W : Ожидание ответа
+B -> A : Передать результат операции
+alt первое подтверждение
+A -> D : Зачислить пакет
+W -> A : Запросить статус
+A --> W : Успешно
+W --> C : Показать остаток
+else отказ или отмена
+A -> D : Сохранить итог
+else повтор ответа
+A --> B : Подтвердить без изменений
+end
+@enduml

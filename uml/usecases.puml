@@ -1,0 +1,27 @@
+@startuml
+left to right direction
+skinparam monochrome true
+actor Клиент as C
+actor bePaid as B
+actor Планировщик as P
+actor "Сервер SMTP" as M
+rectangle "Система онлайн-оплаты занятий" {
+usecase "UC-01. Выбрать тариф" as U1
+usecase "UC-02. Оформить покупку" as U2
+usecase "UC-03. Обработать ответ bePaid" as U3
+usecase "UC-04. Проверить абонемент" as U4
+usecase "UC-05. Посмотреть историю платежей" as U5
+usecase "UC-06. Заморозить абонемент" as U6
+usecase "UC-07. Отправить напоминание" as U7
+usecase "UC-08. Возобновить абонемент" as U8
+}
+C --> U1
+C --> U2
+C --> U4
+C --> U5
+C --> U6
+U3 <-- B
+U7 <-- P
+U8 <-- P
+U7 --> M
+@enduml

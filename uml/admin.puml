@@ -1,0 +1,17 @@
+@startuml
+left to right direction
+skinparam monochrome true
+actor Клиент as C
+actor Администратор as A
+actor bePaid as B
+rectangle "Система онлайн-оплаты занятий" {
+usecase "UC-09. Оформить полный возврат" as R
+usecase "UC-10. Проверить операции" as F
+usecase "UC-11. Настроить тариф" as T
+}
+C --> R
+A --> R
+R --> B
+A --> F
+A --> T
+@enduml

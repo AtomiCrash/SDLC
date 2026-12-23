@@ -1,0 +1,56 @@
+@model Snapshot
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оплата занятий</title>
+<style>
+body{font:16px/1.5 system-ui;color:#162e38;background:#f1f5f4;margin:0}main{max-width:880px;margin:auto;padding:24px}article,header{background:white;border:1px solid #d5e0dc;border-radius:14px;padding:20px;margin:14px 0}
+h1,h2,p{margin:0 0 12px}h2{font-size:20px}button,input{font:inherit;padding:8px 12px;border-radius:7px;border:1px solid #aaa;margin:4px 3px 4px 0}button{background:#125955;color:white;cursor:pointer;border-color:#125955}button:hover{background:#143f3c}small{color:#48646a}strong{color:#116356}input{width:64px}output{color:#883c0e}
+</style></head>
+<body><main>
+<small>УЧЕБНЫЙ СТЕНД · БЕЗ СПИСАНИЯ ДЕНЕГ</small>
+<h1>Оплата занятий</h1>
+<p>Один учебный клиент. Роли администратора и bePaid имитируются кнопками. Данные хранятся до перезапуска.</p>
+<header>
+<form asp-action="Change" method="post">
+<strong>Дата стенда @Model.Today.ToString("dd.MM.yyyy")</strong>
+<button name="operation" value="day">Следующий день</button>
+<button name="operation" value="reset">Сбросить демо</button>
+</form>
+<form asp-action="Change" method="post">
+<button name="operation" value="single">1 занятие · 7 дней · 25 BYN</button>
+<button name="operation" value="pack">8 занятий · 30 дней · 160 BYN</button>
+</form>
+<output>@TempData["Status"]</output>
+</header>
+<h2>Мои операции</h2>
+@if(Model.Rows.Length==0){<p>Выберите предложение, чтобы создать первый заказ.</p>}
+@foreach(var p in Model.Rows){
+<article><h2>№ @p.Id · @(p.Pack?"Абонемент":"Разовое занятие") · @p.Amount BYN</h2>
+<p>@p.Created.ToString("dd.MM.yyyy") · Платёж — @p.State · Возврат — @p.Refund</p>
+<form asp-action="Change" method="post">
+<input type="hidden" name="id" value="@p.Id">
+@if(p.State=="Создан"){<button name="operation" value="send">Подтвердить @p.Amount BYN</button>}
+@if(p.State=="Ожидает"){
+<p>Имитатор bePaid</p>
+<button name="operation" value="success">Успех</button>
+<button name="operation" value="decline">Отказ</button>
+<button name="operation" value="cancel">Отмена</button>
+}
+@if(p.State=="Оплачен"){
+<p><strong>@p.Status(Model.Today)</strong> · Остаток — @p.Left · Окончание — @p.Expires?.ToString("dd.MM.yyyy")</p>
+@if(p.Pack){
+<p>Даты писем по сроку — @p.Expires?.AddDays(-3).ToString("dd.MM.yyyy") и @p.Expires?.ToString("dd.MM.yyyy")</p>
+@if(p.Resume!=null){<p>Дата возобновления — @p.Resume?.ToString("dd.MM.yyyy")</p>}
+}
+<button name="operation" value="success">Повторить ответ bePaid</button>
+@if(p.Status(Model.Today)=="Активен"){
+<button name="operation" value="spend">Списать занятие</button>
+@if(p.Pack && p.Resume==null){<div><label>Дни паузы <input type="number" min="1" max="14" name="days" value="7"></label><button name="operation" value="freeze">Заморозить</button></div>}
+}
+@if(p.Refund=="Нет"){<button name="operation" value="request">Запросить полный возврат</button>}
+@if(p.Refund=="Заявка"){<button name="operation" value="approve">Одобрить как администратор</button>}
+@if(p.Refund=="Одобрен"){<button name="operation" value="return">Подтвердить возврат от bePaid</button>}
+}
+</form></article>}
+</main></body></html>
